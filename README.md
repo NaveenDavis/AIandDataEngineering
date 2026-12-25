@@ -1,88 +1,85 @@
-# ReelVault
+# AI & Data Engineering
 
-**ReelVault** is a local-first Chrome extension that collects saved Instagram Reels and turns them into a searchable personal knowledge library. It combines a React + TypeScript extension dashboard with a Python FastAPI AI service.
+A curated collection of practical projects, experiments and implementation notes focused on **Artificial Intelligence, LLM application development, agentic systems and data engineering**.
 
-## Features
+This repository is intended to be both a hands-on engineering portfolio and a continuously evolving learning workspace. Each project is maintained in its own directory with a dedicated guide, setup instructions and implementation details.
 
-- Detects saved Reels on Instagram's Saved page and sends their URL, caption and thumbnail metadata to the extension background worker.
-- Stores Reel metadata locally in the browser using Dexie (IndexedDB).
-- Automatically analyzes captions with Gemini to generate categories, tags, summaries and confidence scores.
-- Generates text embeddings and supports semantic search with expanded query phrasing and cosine-similarity ranking.
-- Includes an "Ask Your Reels" experience that answers questions using the saved Reel context supplied by the extension.
-- Provides library, insights and chat views, with favorites and category filtering.
+## Projects
 
-## Architecture
+| Project | Description | Technologies |
+|---|---|---|
+| [ReelVault](#reelvault) | A local-first Chrome extension that organizes saved Instagram Reels and adds AI-powered analysis and semantic search. | React, TypeScript, Chrome Extension APIs, Dexie, Python, FastAPI, Gemini, LangChain |
+| [MCP](./MCP/README.md) | Hands-on implementation of MCP servers, clients, tool discovery and multi-agent orchestration. | Python, MCP, FastMCP, LangGraph, OpenAI |
 
-```text
-Instagram Saved page
-       |
-       v
-Content script (src/content/instagram.ts)
-       |
-       v
-Chrome background service worker (src/background.ts)
-       |
-       v
-Dexie / IndexedDB (src/database/db.ts)
-       |
-       +----------------------------+
-       |                            |
-       v                            v
-React + TypeScript dashboard     FastAPI AI service
-(src/App.tsx)                    (ai-service/app)
-       |                            |
-       +---- HTTP localhost --------+
-                                    |
-                                    v
-                           Gemini chat + embeddings
-```
+## ReelVault
 
-The extension is local-first: Reel metadata and generated embeddings are stored in the browser database. The Python service provides AI analysis, embedding generation, query expansion and context-grounded chat.
+ReelVault turns saved Instagram Reels into a searchable personal knowledge library. The browser extension captures Reel metadata from the Instagram Saved page, stores it locally and communicates with a Python AI service for analysis, embeddings and question answering.
 
-## Technology stack
+**Highlights**
+- Detects saved Reels from Instagram's Saved page.
+- Stores metadata in the browser using IndexedDB through Dexie.
+- Uses Gemini to generate categories, tags, summaries and confidence scores.
+- Generates embeddings and supports semantic search with query expansion.
+- Includes an Ask Your Reels experience grounded in saved-Reel context.
+- Separates browser UI and local persistence from AI processing.
 
-| Area | Technologies |
-|---|---|
-| Browser extension | Chrome Extension Manifest V3, CRXJS |
-| Frontend | React, TypeScript, Vite |
-| Local persistence | Dexie, IndexedDB |
-| AI API | Python, FastAPI, Pydantic |
-| LLM and embeddings | Google Gemini via LangChain integrations |
-| Search | Embeddings, cosine similarity, query expansion |
+**Project guide:** [ReelVault README](./README.md)  
+**AI service guide:** [AI service README](./ai-service/README.md)
 
-## Repository structure
+## MCP — Model Context Protocol
+
+A practical Python implementation showing how an AI application connects to external tools through MCP. It includes a local MCP server, an MCP client integrated with a LangGraph agent, and a separate supervisor example for specialist-agent delegation.
+
+**Topics covered**
+- MCP host, client and server responsibilities.
+- Tool registration, discovery and invocation.
+- stdio transport.
+- LLM-powered tool use with LangGraph.
+- Multi-agent routing and orchestration.
+
+**Project guide:** [MCP README](./MCP/README.md)
+
+## Repository layout
 
 ```text
-ReelVault/
-├── ai-service/
-│   ├── app/
-│   │   ├── ai_service.py
-│   │   ├── main.py
-│   │   └── schemas.py
+AIandDataEngineering/
+├── MCP/
+│   ├── client/
+│   ├── multi_agent/
+│   ├── server/
 │   ├── .env.example
 │   ├── requirements.txt
-│   └── test_gemini.py
+│   └── README.md
+├── ai-service/
+│   ├── app/
+│   ├── requirements.txt
+│   ├── test_gemini.py
+│   └── README.md
 ├── public/
-│   ├── favicon.svg
-│   └── icons.svg
 ├── src/
-│   ├── content/instagram.ts
-│   ├── database/db.ts
-│   ├── services/aiService.ts
+│   ├── content/
+│   ├── database/
+│   ├── services/
 │   ├── App.tsx
-│   ├── App.css
-│   ├── background.ts
-│   ├── index.css
-│   └── main.tsx
-├── index.html
+│   └── background.ts
+├── .gitignore
 ├── package.json
 ├── package-lock.json
-└── vite.config.ts
+├── vite.config.ts
+└── README.md
 ```
 
-## Run locally
+The ReelVault Chrome extension frontend currently lives at the repository root, alongside its `ai-service/` backend. The MCP implementation is isolated under `MCP/`.
 
-### 1. Frontend / Chrome extension
+## Getting started
+
+Each project has its own setup instructions. Start with the relevant project guide:
+
+- [ReelVault — frontend and extension setup](./README.md#run-reelvault-locally)
+- [ReelVault — Python AI service](./ai-service/README.md)
+- [MCP — Python setup and examples](./MCP/README.md)
+
+### ReelVault quick start
 
 Requirements: Node.js and npm.
 
@@ -91,80 +88,33 @@ npm install
 npm run dev
 ```
 
-Create a production build:
+Build the extension:
 
 ```bash
 npm run build
 ```
 
-The extension build output is generated in `dist/`. Load the generated extension in Chrome using `chrome://extensions` and **Load unpacked** after enabling Developer mode.
+For the AI backend, follow the [AI service setup guide](./ai-service/README.md).
 
-### 2. AI service
+## Engineering principles
 
-Open a second terminal:
+- **Project separation:** keep independent experiments and services in clearly named directories.
+- **Reproducibility:** document prerequisites, environment variables and commands.
+- **Security:** never commit API keys, credentials, local databases or virtual environments.
+- **Clarity:** prefer focused project READMEs over one large set of mixed instructions.
+- **Practical learning:** demonstrate concepts through runnable, understandable examples.
 
-```bash
-cd ai-service
-python -m venv .venv
-```
+## Security
 
-Activate the environment:
+- Never commit `.env` files, API keys, access tokens or private credentials.
+- Use the supplied `.env.example` files as templates and provide your own local values.
+- Treat third-party content and model/tool output as untrusted input.
+- Before exposing local services publicly, configure restrictive CORS, authentication, rate limiting and HTTPS.
 
-**Windows PowerShell**
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+## Status
 
-**macOS / Linux**
-```bash
-source .venv/bin/activate
-```
-
-Install Python dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Copy `.env.example` to `.env` and set your Gemini API key:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
-```
-
-Start the API:
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Health check: `http://127.0.0.1:8000/health`
-
-API documentation: `http://127.0.0.1:8000/docs`
-
-The frontend currently calls the AI service at `http://127.0.0.1:8000`.
-
-## API endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Service health |
-| POST | `/api/v1/reels/analyze` | Generate categories, tags, summary and confidence |
-| POST | `/api/v1/reels/embeddings` | Generate an embedding for text |
-| POST | `/api/v1/search/embedding` | Expand a search query and generate its embedding |
-| POST | `/api/v1/chat/ask` | Answer a question using supplied saved-Reel context |
-
-## Security and privacy
-
-- Keep `.env` files and API keys out of version control. Only `.env.example` belongs in this repository.
-- The AI service is configured for local development. Before deployment, restrict CORS origins, add authentication/rate limits, and configure HTTPS.
-- Reel captions and metadata are user-provided external content. Treat them as untrusted input.
-- The extension reads content from Instagram's Saved page; it does not claim to bypass Instagram access controls.
-
-## Current scope
-
-This repository reflects the project source supplied for publication. Generated build output, dependency environments and local secrets are intentionally excluded. The project has not been independently run or tested as part of this repository upload.
+This is an evolving portfolio and learning repository. Project capabilities and setup instructions are documented in their respective READMEs. Examples are provided for learning and may require dependency or model configuration updates as upstream libraries evolve.
 
 ---
-A personal project exploring browser extensions, local-first storage and practical LLM integration.
+
+Maintained by [Naveen Davis](https://github.com/NaveenDavis).
