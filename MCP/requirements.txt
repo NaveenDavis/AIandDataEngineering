@@ -1,0 +1,7 @@
+python-dotenv
+mcp
+langchain
+langchain-openai
+langchain-mcp-adapters
+langgraph
+langgraph-supervisor
